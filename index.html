@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>HealthAI Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:           #F5F7FA;
+  --surface:      #FFFFFF;
+  --surface2:     #F0F2F7;
+  --border:       rgba(0,0,0,0.08);
+  --border-mid:   rgba(0,0,0,0.13);
+  --text:         #111827;
+  --text2:        #6B7280;
+  --text3:        #9CA3AF;
+  --green:        #10B981;
+  --green-light:  #D1FAE5;
+  --green-dark:   #065F46;
+  --blue:         #3B82F6;
+  --blue-light:   #DBEAFE;
+  --amber:        #F59E0B;
+  --amber-light:  #FEF3C7;
+  --red:          #EF4444;
+  --red-light:    #FEE2E2;
+  --purple:       #8B5CF6;
+  --purple-light: #EDE9FE;
+  --purple-dark:  #5B21B6;
+  --teal:         #0D9488;
+  --radius:       16px;
+  --radius-sm:    10px;
+  --shadow:       0 2px 12px rgba(0,0,0,0.07);
+  --shadow-lg:    0 8px 32px rgba(0,0,0,0.12);
+  --header-h:     62px;
+  --nav-h:        62px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', -apple-system, sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* HEADER */
+.header {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--header-h);
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  z-index: 100; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 20px;
+}
+.header-logo {
+  font-family: 'DM Serif Display', serif; font-size: 21px;
+  color: var(--text); display: flex; align-items: center; gap: 8px;
+}
+.logo-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--green); animation: logoPulse 2s ease-in-out infinite;
+}
+@keyframes logoPulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.35);opacity:0.7} }
+.header-right { display: flex; align-items: center; gap: 10px; }
+.ai-pill {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 99px; padding: 5px 12px;
+  font-size: 12px; font-weight: 500; color: var(--text2);
+}
+.ai-pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); transition: all 0.3s; }
+.ai-pill-dot.online { background: var(--green); box-shadow: 0 0 6px rgba(16,185,129,0.5); }
+.clock { font-family: 'DM Mono', monospace; font-size: 14px; color: var(--text2); }
+
+/* BOTTOM NAV */
+.nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  z-index: 100; display: flex; align-items: center; padding: 0 8px;
+}
+.nav-tab {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  gap: 3px; padding: 8px 4px; font-size: 11px; font-weight: 500;
+  color: var(--text3); cursor: pointer; border: none; background: none;
+  transition: color 0.2s; border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif;
+}
+.nav-tab svg { width: 22px; height: 22px; }
+.nav-tab.active { color: var(--green); }
+
+/* SCREENS */
+.screen {
+  display: none;
+  padding: calc(var(--header-h) + 16px) 16px calc(var(--nav-h) + 20px);
+  min-height: 100vh; animation: fadeUp 0.22s ease both;
+}
+.screen.active { display: block; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* CARDS */
+.card {
+  background: var(--surface); border-radius: var(--radius);
+  padding: 18px; box-shadow: var(--shadow);
+  margin-bottom: 14px; border: 1px solid var(--border);
+}
+
+/* HERO */
+.hero-card {
+  background: linear-gradient(135deg, #0F766E 0%, #1D4ED8 100%);
+  color: white; border-radius: var(--radius);
+  padding: 22px; margin-bottom: 14px;
+  position: relative; overflow: hidden;
+}
+.hero-card::before {
+  content:''; position:absolute; top:-50px; right:-50px;
+  width:160px; height:160px; border-radius:50%; background:rgba(255,255,255,0.07);
+}
+.hero-card::after {
+  content:''; position:absolute; bottom:-30px; right:40px;
+  width:90px; height:90px; border-radius:50%; background:rgba(255,255,255,0.04);
+}
+.hero-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:16px; }
+.hero-label { font-size:13px; opacity:0.8; margin-bottom:4px; }
+.hero-score { font-family:'DM Serif Display',serif; font-size:56px; line-height:1; }
+.hero-sub { font-size:13px; opacity:0.75; margin-top:2px; }
+.hero-badge {
+  background:rgba(255,255,255,0.18); border-radius:99px;
+  padding:5px 12px; font-size:12px; font-weight:600;
+  border:1px solid rgba(255,255,255,0.25); white-space:nowrap;
+}
+.hero-bar-bg { background:rgba(255,255,255,0.2); border-radius:99px; height:6px; }
+.hero-bar-fill { background:white; border-radius:99px; height:6px; width:0%; transition:width 1.2s cubic-bezier(0.4,0,0.2,1); }
+.hero-metrics { display:flex; gap:0; margin-top:16px; }
+.hero-metric {
+  flex:1; text-align:center;
+  border-right:1px solid rgba(255,255,255,0.15); padding:0 8px;
+}
+.hero-metric:first-child { padding-left:0; }
+.hero-metric:last-child { border-right:none; padding-right:0; }
+.hero-metric-val { font-size:18px; font-weight:600; line-height:1; }
+.hero-metric-label { font-size:11px; opacity:0.7; margin-top:3px; }
+
+/* METRIC GRID */
+.metric-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.metric-card {
+  background:var(--surface); border-radius:var(--radius-sm);
+  padding:14px; box-shadow:var(--shadow); border:1px solid var(--border);
+  transition:border-color 0.3s;
+}
+.metric-card.good    { border-color:rgba(16,185,129,0.3); }
+.metric-card.warning { border-color:rgba(245,158,11,0.3); }
+.metric-card.danger  { border-color:rgba(239,68,68,0.3); }
+.metric-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; margin-bottom:10px; }
+.metric-val { font-size:24px; font-weight:600; color:var(--text); line-height:1; }
+.metric-unit { font-size:13px; color:var(--text2); margin-left:2px; font-weight:400; }
+.metric-name { font-size:12px; color:var(--text2); margin-top:4px; }
+.metric-status { font-size:11px; font-weight:500; margin-top:5px; }
+.st-good    { color:var(--green); }
+.st-warning { color:var(--amber); }
+.st-danger  { color:var(--red); }
+
+/* ALERT */
+.alert-banner {
+  display:flex; align-items:center; gap:10px;
+  background:var(--red-light); border:1px solid rgba(239,68,68,0.25);
+  border-radius:var(--radius-sm); padding:12px 14px;
+  margin-bottom:14px; color:var(--red); font-size:14px; font-weight:500;
+  animation:alertPulse 2s ease-in-out infinite;
+}
+@keyframes alertPulse { 0%,100%{background:var(--red-light)} 50%{background:rgba(239,68,68,0.18)} }
+
+/* AI SNIPPET */
+.ai-badge {
+  display:inline-flex; align-items:center; gap:5px;
+  background:linear-gradient(135deg,var(--purple-light),var(--blue-light));
+  border-radius:99px; padding:4px 10px;
+  font-size:11px; font-weight:600; color:var(--purple-dark); margin-bottom:10px;
+}
+.ai-badge-dot { width:6px; height:6px; border-radius:50%; background:var(--purple); animation:logoPulse 2s infinite; }
+.ai-insight {
+  font-size:14px; line-height:1.65; color:var(--text);
+  background:var(--purple-light); border-radius:var(--radius-sm);
+  padding:12px 14px; border-left:3px solid var(--purple);
+}
+.ai-insight-time { font-size:11px; color:var(--text3); margin-top:8px; font-family:'DM Mono',monospace; }
+
+/* SENSOR BLOCKS */
+.sensor-block {
+  background:var(--surface); border-radius:var(--radius);
+  border:1px solid var(--border); box-shadow:var(--shadow);
+  padding:18px; margin-bottom:14px;
+}
+.sensor-block-header { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+.sensor-icon-wrap { width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.sensor-block-title { font-size:16px; font-weight:600; color:var(--text); }
+.sensor-block-sub { font-size:12px; color:var(--text2); margin-top:1px; }
+.sensor-status-dot { width:9px; height:9px; border-radius:50%; background:var(--text3); margin-left:auto; transition:all 0.3s; flex-shrink:0; }
+.sensor-status-dot.good    { background:var(--green); box-shadow:0 0 6px rgba(16,185,129,0.5); }
+.sensor-status-dot.warning { background:var(--amber); box-shadow:0 0 6px rgba(245,158,11,0.5); }
+.sensor-status-dot.danger,
+.sensor-status-dot.critical { background:var(--red); box-shadow:0 0 6px rgba(239,68,68,0.5); }
+.readings-row { display:flex; gap:12px; align-items:flex-start; margin-bottom:12px; }
+.reading { flex:1; }
+.reading-divider { width:1px; background:var(--border); align-self:stretch; flex-shrink:0; }
+.reading-val { font-size:30px; font-weight:600; color:var(--text); line-height:1; margin-bottom:3px; font-family:'DM Mono',monospace; }
+.reading-unit { font-size:14px; color:var(--text2); font-weight:400; font-family:'DM Sans',sans-serif; }
+.reading-label { font-size:12px; color:var(--text2); margin-bottom:8px; font-weight:500; }
+.sensor-bar-wrap { margin-top:4px; }
+.sensor-bar { height:5px; background:var(--surface2); border-radius:3px; overflow:hidden; margin-bottom:4px; }
+.sensor-bar-fill { height:100%; border-radius:3px; transition:width 0.9s cubic-bezier(0.4,0,0.2,1); }
+.fill-teal   { background:linear-gradient(90deg,#5EEAD4,#3B82F6); }
+.fill-blue   { background:linear-gradient(90deg,#60A5FA,#818CF8); }
+.fill-purple { background:linear-gradient(90deg,#A78BFA,#EC4899); }
+.fill-orange { background:linear-gradient(90deg,#34D399,#F59E0B,#EF4444); }
+.fill-noise  { background:linear-gradient(90deg,#34D399,#FBBF24,#F87171); }
+.sensor-bar-labels { display:flex; justify-content:space-between; font-size:10px; color:var(--text3); font-family:'DM Mono',monospace; }
+.sensor-note { font-size:12px; color:var(--text2); border-top:1px solid var(--border); padding-top:10px; line-height:1.5; }
+.pm25-hl { color:var(--teal) !important; }
+
+/* AI TAB */
+.ai-header-card {
+  background:var(--surface); border-radius:var(--radius);
+  border:1px solid var(--border); box-shadow:var(--shadow);
+  padding:18px; margin-bottom:14px;
+  display:flex; align-items:center; gap:14px;
+}
+.ai-brain { position:relative; width:52px; height:52px; flex-shrink:0; }
+.brain-ring { position:absolute; border-radius:50%; border:1.5px solid var(--blue); opacity:0.3; animation:spin 4s linear infinite; }
+.br1 { inset:0; animation-duration:3s; }
+.br2 { inset:8px; border-color:var(--purple); animation-duration:5s; animation-direction:reverse; }
+@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+.brain-core { position:absolute; inset:17px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:var(--blue); font-family:'DM Mono',monospace; }
+.ai-model-chip { display:inline-block; background:var(--blue-light); color:var(--blue); font-size:12px; font-weight:600; padding:3px 10px; border-radius:8px; margin-bottom:4px; }
+.ai-updated { font-size:12px; color:var(--text2); }
+.analyze-btn {
+  background:var(--green); color:white; border:none;
+  border-radius:var(--radius-sm); font-family:'DM Sans',sans-serif;
+  font-size:14px; font-weight:600; padding:10px 18px;
+  cursor:pointer; transition:all 0.15s; white-space:nowrap; margin-left:auto;
+}
+.analyze-btn:hover { background:#059669; }
+.analyze-btn:active { transform:scale(0.97); }
+.analyze-btn.loading { opacity:0.6; cursor:wait; }
+.ai-section-card {
+  background:var(--surface); border-radius:var(--radius);
+  border:1px solid var(--border); box-shadow:var(--shadow);
+  padding:18px; margin-bottom:14px;
+}
+.ai-section-tag { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; margin-bottom:10px; }
+.tag-assess { color:var(--teal); }
+.tag-recs   { color:var(--green); }
+.tag-pred   { color:var(--purple); }
+.tag-score  { color:var(--text3); }
+.ai-body { font-size:14px; line-height:1.7; color:var(--text); }
+.ai-recs { list-style:none; display:flex; flex-direction:column; gap:8px; }
+.ai-recs li { font-size:14px; line-height:1.55; color:var(--text); padding-left:18px; position:relative; }
+.ai-recs li::before { content:'→'; position:absolute; left:0; color:var(--green); font-weight:700; }
+.breakdown-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.breakdown-label { font-size:13px; font-weight:500; color:var(--text2); width:96px; flex-shrink:0; }
+.breakdown-bar { flex:1; height:7px; background:var(--surface2); border-radius:4px; overflow:hidden; }
+.breakdown-fill { height:100%; border-radius:4px; transition:width 0.8s ease; }
+.breakdown-score { font-family:'DM Mono',monospace; font-size:12px; color:var(--text2); width:28px; text-align:right; }
+
+/* HISTORY */
+.chart-card { background:var(--surface); border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow); padding:16px; margin-bottom:14px; }
+.chart-card-label { font-size:12px; font-weight:600; color:var(--text3); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px; }
+.chart-canvas-main { width:100%; height:130px; display:block; }
+.mini-charts-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.mini-chart-card { background:var(--surface); border-radius:var(--radius-sm); border:1px solid var(--border); box-shadow:var(--shadow); padding:14px; }
+.mini-chart-label { font-size:12px; font-weight:600; color:var(--text2); margin-bottom:8px; }
+.chart-canvas-mini { width:100%; height:65px; display:block; }
+
+/* CONTROLS */
+.control-item {
+  background:var(--surface); border-radius:var(--radius);
+  border:1px solid var(--border); box-shadow:var(--shadow);
+  padding:18px; margin-bottom:12px;
+  display:flex; align-items:center; gap:14px;
+  cursor:pointer; transition:all 0.15s;
+}
+.control-item:hover { border-color:var(--border-mid); box-shadow:var(--shadow-lg); }
+.control-item:active { transform:scale(0.99); }
+.control-item.danger:hover { border-color:rgba(239,68,68,0.4); }
+.control-icon { font-size:30px; flex-shrink:0; }
+.control-title { font-size:16px; font-weight:600; color:var(--text); margin-bottom:3px; }
+.control-desc  { font-size:13px; color:var(--text2); line-height:1.4; }
+.control-status { font-size:12px; font-weight:600; color:var(--green); margin-top:4px; }
+.control-chevron { font-size:22px; color:var(--text3); margin-left:auto; }
+
+/* IDLE */
+#idleOverlay { position:fixed; inset:0; background:#000; z-index:9999; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.idle-content { display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; padding:2rem; animation:fadeUp 0.8s ease both; }
+.idle-logo { font-size:60px; opacity:0.5; animation:logoPulse 2.5s ease-in-out infinite; }
+.idle-title { font-family:'DM Serif Display',serif; font-size:2rem; color:white; }
+.idle-subtitle { font-size:1.1rem; color:rgba(255,255,255,0.55); }
+.idle-tap { font-size:11px; color:rgba(255,255,255,0.25); letter-spacing:1px; text-transform:uppercase; margin-top:8px; }
+
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.12); border-radius:2px; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-logo"><div class="logo-dot"></div>HealthAI</div>
+  <div class="header-right">
+    <span class="clock" id="clock">--:--:--</span>
+    <div class="ai-pill">
+      <div class="ai-pill-dot" id="aiDot"></div>
+      <span id="aiStatusText">AI Offline</span>
+    </div>
+  </div>
+</header>
+
+<!-- HOME -->
+<div id="screen-home" class="screen active">
+  <div class="hero-card">
+    <div class="hero-top">
+      <div>
+        <div class="hero-label">Environment Health Score</div>
+        <div class="hero-score" id="scoreNumber">--</div>
+        <div class="hero-sub" id="heroSub">Loading sensors…</div>
+      </div>
+      <div class="hero-badge" id="scoreStatus">—</div>
+    </div>
+    <div class="hero-bar-bg"><div class="hero-bar-fill" id="scoreBar"></div></div>
+    <div class="hero-metrics">
+      <div class="hero-metric"><div class="hero-metric-val" id="hm-temp">--</div><div class="hero-metric-label">°C Temp</div></div>
+      <div class="hero-metric"><div class="hero-metric-val" id="hm-hum">--</div><div class="hero-metric-label">% Humidity</div></div>
+      <div class="hero-metric"><div class="hero-metric-val" id="hm-pm25">--</div><div class="hero-metric-label">PM2.5 µg</div></div>
+      <div class="hero-metric"><div class="hero-metric-val" id="hm-db">--</div><div class="hero-metric-label">dB Noise</div></div>
+    </div>
+  </div>
+
+  <div class="alert-banner" id="alertBanner" style="display:none"><span>⚠️</span><span id="alertText">Alert</span></div>
+
+  <div class="metric-grid">
+    <div class="metric-card" id="mc-aqi">
+      <div class="metric-icon" style="background:#FEF3C7">🌫️</div>
+      <div><span class="metric-val" id="mc-val-aqi">--</span><span class="metric-unit">AQI</span></div>
+      <div class="metric-name">Air Quality</div>
+      <div class="metric-status" id="mc-st-aqi"></div>
+    </div>
+    <div class="metric-card" id="mc-pm10">
+      <div class="metric-icon" style="background:#D1FAE5">⚪</div>
+      <div><span class="metric-val" id="mc-val-pm10">--</span><span class="metric-unit">µg</span></div>
+      <div class="metric-name">PM10</div>
+      <div class="metric-status" id="mc-st-pm10"></div>
+    </div>
+    <div class="metric-card" id="mc-pressure">
+      <div class="metric-icon" style="background:#DBEAFE">🔵</div>
+      <div><span class="metric-val" id="mc-val-pressure">--</span><span class="metric-unit">hPa</span></div>
+      <div class="metric-name">Pressure</div>
+      <div class="metric-status" style="color:var(--text3)">BME680</div>
+    </div>
+    <div class="metric-card" id="mc-gas">
+      <div class="metric-icon" style="background:#EDE9FE">🧪</div>
+      <div><span class="metric-val" id="mc-val-gas">--</span><span class="metric-unit">kΩ</span></div>
+      <div class="metric-name">VOC Gas</div>
+      <div class="metric-status" id="mc-st-gas"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ai-badge"><div class="ai-badge-dot"></div> AI Assessment</div>
+    <div class="ai-insight" id="aiSnippet">Waiting for analysis…</div>
+    <div class="ai-insight-time" id="aiSnippetTime"></div>
+  </div>
+</div>
+
+<!-- SENSORS -->
+<div id="screen-sensors" class="screen">
+  <div class="sensor-block">
+    <div class="sensor-block-header">
+      <div class="sensor-icon-wrap" style="background:#CCFBF1">🌡️</div>
+      <div><div class="sensor-block-title">Temperature &amp; Humidity</div><div class="sensor-block-sub">BME680 · I2C 0x77</div></div>
+      <div class="sensor-status-dot" id="dot-temp"></div>
+    </div>
+    <div class="readings-row">
+      <div class="reading">
+        <div class="reading-label">Temperature</div>
+        <div class="reading-val"><span id="big-temp">--</span><span class="reading-unit">°C</span></div>
+        <div class="sensor-bar-wrap">
+          <div class="sensor-bar"><div class="sensor-bar-fill fill-teal" id="bar-temp" style="width:0%"></div></div>
+          <div class="sensor-bar-labels"><span>10°</span><span>35°</span></div>
+        </div>
+      </div>
+      <div class="reading-divider"></div>
+      <div class="reading">
+        <div class="reading-label">Humidity</div>
+        <div class="reading-val"><span id="big-hum">--</span><span class="reading-unit">%</span></div>
+        <div class="sensor-bar-wrap">
+          <div class="sensor-bar"><div class="sensor-bar-fill fill-blue" id="bar-hum" style="width:0%"></div></div>
+          <div class="sensor-bar-labels"><span>20%</span><span>80%</span></div>
+        </div>
+      </div>
+      <div class="reading-divider"></div>
+      <div class="reading">
+        <div class="reading-label">Pressure</div>
+        <div class="reading-val"><span id="big-pressure">--</span><span class="reading-unit" style="font-size:11px">hPa</span></div>
+        <div class="sensor-bar-wrap">
+          <div class="sensor-bar"><div class="sensor-bar-fill fill-purple" id="bar-pressure" style="width:0%"></div></div>
+          <div class="sensor-bar-labels"><span>970</span><span>1050</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="sensor-note">Ideal: 18–24°C · 40–60% RH · ~1013 hPa sea level</div>
+  </div>
+
+  <div class="sensor-block">
+    <div class="sensor-block-header">
+      <div class="sensor-icon-wrap" style="background:#FEF3C7">🧪</div>
+      <div><div class="sensor-block-title">Gas &amp; VOC</div><div class="sensor-block-sub">BME680 · Gas Resistance</div></div>
+      <div class="sensor-status-dot" id="dot-gas"></div>
+    </div>
+    <div class="readings-row">
+      <div class="reading" style="flex:2">
+        <div class="reading-label">Gas Resistance</div>
+        <div class="reading-val"><span id="big-gas">--</span><span class="reading-unit">kΩ</span></div>
+        <div class="sensor-bar-wrap">
+          <div class="sensor-bar"><div class="sensor-bar-fill fill-teal" id="bar-gas" style="width:0%"></div></div>
+          <div class="sensor-bar-labels"><span>0</span><span>500kΩ</span></div>
+        </div>
+      </div>
+      <div class="reading-divider"></div>
+      <div class="reading">
+        <div class="reading-label">Air Quality</div>
+        <div style="font-size:22px;font-weight:600;color:var(--teal);margin-top:4px" id="big-gas-label">--</div>
+      </div>
+    </div>
+    <div class="sensor-note">Higher resistance = cleaner air. &gt;300 kΩ is Good.</div>
+  </div>
+
+  <div class="sensor-block">
+    <div class="sensor-block-header">
+      <div class="sensor-icon-wrap" style="background:#FEF3C7">🌫️</div>
+      <div><div class="sensor-block-title">Air Quality (MQ135)</div><div class="sensor-block-sub">MCP3008 · SPI</div></div>
+      <div class="sensor-status-dot" id="dot-aqi"></div>
+    </div>
+    <div class="readings-row">
+      <div class="reading" style="flex:2">
+        <div class="reading-label">AQI Index · <span id="aqi-label" style="color:var(--text3)">--</span></div>
+        <div class="reading-val"><span id="big-aqi">--</span><span class="reading-unit">AQI</span></div>
+        <div class="sensor-bar-wrap">
+          <div class="sensor-bar"><div class="sensor-bar-fill fill-orange" id="bar-aqi" style="width:0%"></div></div>
+          <div class="sensor-bar-labels"><span>0</span><span>500</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="sensor-note">Detects CO₂, ammonia, benzene, smoke, and alcohol vapors</div>
+  </div>
+
+  <div class="sensor-block">
+    <div class="sensor-block-header">
+      <div class="sensor-icon-wrap" style="background:#D1FAE5">⚪</div>
+      <div><div class="sensor-block-title">Particulate Matter</div><div class="sensor-block-sub">PMS5003 · UART</div></div>
+      <div class="sensor-status-dot" id="dot-pm"></div>
+    </div>
+    <div class="readings-row">
+      <div class="reading">
+        <div class="reading-label">PM1.0</div>
+        <div class="reading-val"><span id="big-pm1">--</span><span class="reading-unit">µg</span></div>
+      </div>
+      <div class="reading-divider"></div>
+      <div class="reading">
+        <div class="reading-label">PM2.5 ★</div>
+        <div class="reading-val pm25-hl"><span id="big-pm25">--</span><span class="reading-unit" style="color:var(--text2)">µg</span></div>
+      </div>
+      <div class="reading-divider"></div>
+      <div class="reading">
+        <div class="reading-label">PM10</div>
+        <div class="reading-val"><span id="big-pm10">--</span><span class="reading-unit">µg</span></div>
+      </div>
+    </div>
+    <div class="sensor-note">WHO guideline: PM2.5 &lt; 15 µg/m³ daily average</div>
+  </div>
+
+  <div class="sensor-block">
+    <div class="sensor-block-header">
+      <div class="sensor-icon-wrap" style="background:#EDE9FE">🔊</div>
+      <div><div class="sensor-block-title">Ambient Noise</div><div class="sensor-block-sub">USB Microphone</div></div>
+      <div class="sensor-status-dot" id="dot-noise"></div>
+    </div>
+    <div class="readings-row">
+      <div class="reading" style="flex:2">
+        <div class="reading-label">Sound Level · <span id="noise-label" style="color:var(--text3)">--</span></div>
+        <div class="reading-val"><span id="big-db">--</span><span class="reading-unit">dB</span></div>
+        <div class="sensor-bar-wrap">
+          <div class="sensor-bar"><div class="sensor-bar-fill fill-noise" id="bar-db" style="width:0%"></div></div>
+          <div class="sensor-bar-labels"><span>0 dB</span><span>100 dB</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="sensor-note">Safe sustained limit: under 70 dB · Last reading: <span id="lastTimestamp">—</span></div>
+  </div>
+</div>
+
+<!-- AI -->
+<div id="screen-ai" class="screen">
+  <div class="ai-header-card">
+    <div class="ai-brain">
+      <div class="brain-ring br1"></div>
+      <div class="brain-ring br2"></div>
+      <div class="brain-core">AI</div>
+    </div>
+    <div>
+      <div class="ai-model-chip" id="aiModelName">llama3.2</div>
+      <div class="ai-updated">Updated <span id="aiUpdated">—</span></div>
+    </div>
+    <button class="analyze-btn" id="analyzeBtn" onclick="triggerAnalysis()">
+      <span id="analyzeBtnText">Analyze Now</span>
+    </button>
+  </div>
+  <div class="ai-section-card">
+    <div class="ai-section-tag tag-assess">Assessment</div>
+    <div class="ai-body" id="aiAssessment">Waiting for analysis…</div>
+  </div>
+  <div class="ai-section-card">
+    <div class="ai-section-tag tag-recs">Recommendations</div>
+    <ul class="ai-recs" id="aiRecommendations"><li>Analysis pending…</li></ul>
+  </div>
+  <div class="ai-section-card">
+    <div class="ai-section-tag tag-pred">Prediction</div>
+    <div class="ai-body" id="aiPrediction">Gathering data…</div>
+  </div>
+  <div class="ai-section-card">
+    <div class="ai-section-tag tag-score">Score Breakdown</div>
+    <div id="breakdownBars"></div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div id="screen-history" class="screen">
+  <div class="chart-card">
+    <div class="chart-card-label">Health Score — Last 60 Readings</div>
+    <canvas id="historyChart" class="chart-canvas-main"></canvas>
+  </div>
+  <div class="mini-charts-grid">
+    <div class="mini-chart-card"><div class="mini-chart-label">Temperature °C</div><canvas id="chartTemp" class="chart-canvas-mini"></canvas></div>
+    <div class="mini-chart-card"><div class="mini-chart-label">Humidity %</div><canvas id="chartHum" class="chart-canvas-mini"></canvas></div>
+    <div class="mini-chart-card"><div class="mini-chart-label">PM2.5 µg/m³</div><canvas id="chartPM25" class="chart-canvas-mini"></canvas></div>
+    <div class="mini-chart-card"><div class="mini-chart-label">Noise dB</div><canvas id="chartDB" class="chart-canvas-mini"></canvas></div>
+  </div>
+</div>
+
+<!-- CONTROLS -->
+<div id="screen-controls" class="screen">
+  <div class="control-item danger" onclick="testEmergency()">
+    <div class="control-icon">🚨</div>
+    <div><div class="control-title">Test Emergency Alert</div><div class="control-desc">Triggers danger LEDs and alert beeps to verify the emergency system</div><div class="control-status" id="emergencyStatus"></div></div>
+    <div class="control-chevron">›</div>
+  </div>
+  <div class="control-item" onclick="activateIdle()">
+    <div class="control-icon">💤</div>
+    <div><div class="control-title">Idle Mode</div><div class="control-desc">Blue chase LEDs and display splash screen</div><div class="control-status" id="idleStatus"></div></div>
+    <div class="control-chevron">›</div>
+  </div>
+</div>
+
+<div id="idleOverlay" style="display:none" onclick="deactivateIdle()">
+  <div class="idle-content">
+    <div class="idle-logo">🌿</div>
+    <div class="idle-title">We'll be back soon.</div>
+    <div class="idle-subtitle">Hope you're enjoying the Mercer County 4-H Fair!</div>
+    <div class="idle-tap">Tap anywhere to resume</div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-tab active" onclick="switchTab('home',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Home
+  </button>
+  <button class="nav-tab" onclick="switchTab('sensors',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    Sensors
+  </button>
+  <button class="nav-tab" onclick="switchTab('ai',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+    AI
+  </button>
+  <button class="nav-tab" onclick="switchTab('history',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    History
+  </button>
+  <button class="nav-tab" onclick="switchTab('controls',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+    Controls
+  </button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>

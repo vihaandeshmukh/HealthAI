@@ -1,0 +1,23 @@
+# requirements.txt — Predictive AI Health Machine
+
+# Web framework
+flask>=3.0.0
+flask-cors>=4.0.0
+
+# Sensors
+adafruit-circuitpython-dht>=4.0.0   # DHT11
+adafruit-blinka>=8.0.0              # Board/GPIO abstraction
+spidev>=3.6                          # MCP3008 SPI
+pyserial>=3.5                        # PMS5003 UART
+smbus2>=0.4.3                        # RTC I2C
+
+# Audio
+pyaudio>=0.2.14                      # Microphone + speaker
+numpy>=1.24.0                        # Audio signal processing
+
+# LEDs
+rpi-ws281x>=5.0.0                    # NeoPixel WS2812B ring
+
+# Utilities
+RPi.GPIO>=0.7.1                      # GPIO fallback
+requests>=2.31.0                     # Optional HTTP helper
